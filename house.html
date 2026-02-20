@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dream Mansion</title>
+    <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+    <style>
+        body { margin: 0; overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        #loading-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #0a0a2e 0%, #1a1a3e 100%);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 9999; transition: opacity 0.8s;
+        }
+        #loading-screen.hidden { opacity: 0; pointer-events: none; }
+        .loader {
+            width: 60px; height: 60px; border: 4px solid rgba(255,255,255,0.15);
+            border-top: 4px solid #B8860B; border-radius: 50%; animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .loading-text { color: #B8860B; font-size: 22px; margin-top: 20px; font-weight: 600; letter-spacing: 2px; }
+        #info-panel {
+            position: fixed; top: 20px; left: 20px; background: rgba(0,0,10,0.85);
+            color: #D4C8A0; padding: 18px 22px; border-radius: 14px; max-width: 320px;
+            z-index: 100; backdrop-filter: blur(12px); border: 1px solid rgba(184,134,11,0.3);
+            font-size: 13px;
+        }
+        #info-panel h2 { margin: 0 0 8px 0; color: #B8860B; font-size: 16px; letter-spacing: 1px; }
+        .control-key {
+            display: inline-block; background: #1E2A3F; padding: 2px 7px;
+            border-radius: 4px; font-weight: bold; font-size: 11px; color: #B8860B;
+        }
+    </style>
+</head>
+<body>
+    <div id="loading-screen">
+        <div class="loader"></div>
+        <div class="loading-text">🎄 Merry Christmas! Loading Mansion...</div>
+    </div>
+
+    <div id="info-panel">
+        <h2>🎄 Christmas Mansion</h2>
+        <p><span class="control-key">WASD</span> Move &nbsp; <span class="control-key">Mouse</span> Look</p>
+        <p style="margin-top:8px; color: #FFD700; font-size: 11px; font-weight: bold;">
+            ⌨️ Quick Camera Navigation:
+        </p>
+        <p style="margin-top:4px; color: #D4C8A0; font-size: 10px; line-height: 1.4;">
+            <span class="control-key">G</span> Grand Foyer &nbsp;
+            <span class="control-key">R</span> Rooftop<br>
+            <span class="control-key">B</span> Balcony &nbsp;
+            <span class="control-key">T</span> Top View<br>
+            <span class="control-key">K</span> Kitchen &nbsp;
+            <span class="control-key">L</span> Living Room<br>
+            <span class="control-key">P</span> Porch &nbsp;
+            <span class="control-key">0</span> Start
+        </p>
+    </div>
+
+    <a-scene loading-screen="enabled: false" fog="type: linear; color: #0a0a2e; near: 30; far: 90" shadow="type: pcfsoft">
+
+        <!-- ===== NIGHT WINTER LIGHTING ===== -->
+        <a-entity light="type: ambient; color: #2a3050; intensity: 0.3"></a-entity>
+        <a-entity light="type: directional; color: #4a6080; intensity: 0.3; castShadow: true" position="10 20 8"></a-entity>
+        <a-entity light="type: directional; color: #8090B0; intensity: 0.4" position="-8 25 -5"></a-entity>
+        <a-entity light="type: hemisphere; color: #1a2040; groundColor: #101828; intensity: 0.2"></a-entity>
+        <!-- Ground floor warm lights -->
+        <a-entity light="type: point; color: #FFE4B5; intensity: 1.0; distance: 16" position="-8 4 -3"></a-entity>
+        <a-entity light="type: point; color: #FFE4B5; intensity: 1.0; distance: 16" position="0 4 -3"></a-entity>
+        <a-entity light="type: point; color: #FFE4B5; intensity: 1.0; distance: 16" position="8 4 -3"></a-entity>
+        <a-entity light="type: point; color: #FFD700; intensity: 0.6; distance: 10" position="0 4 5"></a-entity>
+        <!-- Second floor lights -->
+        <a-entity light="type: point; color: #FFE4B5; intensity: 0.8; distance: 14" position="-8 9.5 -3"></a-entity>
+        <a-entity light="type: point; color: #FFE4B5; intensity: 0.8; distance: 14" position="8 9.5 -3"></a-entity>
+        <!-- Pool light -->
+        <a-entity light="type: point; color: #00BFFF; intensity: 0.9; distance: 14" position="0 0 20"></a-entity>
+        <!-- Porch light -->
+        <a-entity light="type: point; color: #FFA500; intensity: 0.8; distance: 10" position="0 4 12"></a-entity>
+        <!-- Christmas tree lights -->
+        <a-entity light="type: point; color: #FF4444; intensity: 0.5; distance: 8" position="0 3 4"></a-entity>
+        <a-entity light="type: point; color: #44FF44; intensity: 0.3; distance: 6" position="0 2 4"></a-entity>
+
+        <!-- ===== CAMERA with stair-climb ===== -->
+        <a-entity id="rig" position="0 1.6 32" stair-climb>
+            <a-camera look-controls wasd-controls="acceleration: 55">
+                <a-cursor color="#B8860B" fuse="false"></a-cursor>
+            </a-camera>
+        </a-entity>
+
+        <!-- ===== NIGHT SKY ===== -->
+        <a-sky color="#070B1A"></a-sky>
+        <!-- Moon -->
+        <a-sphere position="-15 30 -35" radius="2.5" color="#E8E0C8" material="emissive: #C8C0A8; emissiveIntensity: 0.6"></a-sphere>
+        <a-sphere position="-15 30 -35" radius="4" color="#E8E0C8" material="emissive: #A0A0D0; emissiveIntensity: 0.12; transparent: true; opacity: 0.15"></a-sphere>
+        <!-- Stars -->
+        <a-sphere position="10 35 -20" radius="0.08" color="#FFF" material="emissive: #FFF; emissiveIntensity: 1"></a-sphere>
+        <a-sphere position="-12 32 -15" radius="0.06" color="#FFF" material="emissive: #FFF; emissiveIntensity: 0.9"></a-sphere>
+        <a-sphere position="20 37 -10" radius="0.07" color="#FFF" material="emissive: #FFF; emissiveIntensity: 1"></a-sphere>
+        <a-sphere position="-18 40 -25" radius="0.09" color="#FFF" material="emissive: #FFF; emissiveIntensity: 0.8"></a-sphere>
+        <a-sphere position="5 38 -35" radius="0.06" color="#FFF" material="emissive: #FFF; emissiveIntensity: 1"></a-sphere>
+        <a-sphere position="-8 35 -40" radius="0.07" color="#FFF" material="emissive: #FFF; emissiveIntensity: 0.9"></a-sphere>
+        <a-sphere position="15 33 -30" radius="0.05" color="#FFF" material="emissive: #FFF; emissiveIntensity: 1"></a-sphere>
+        <a-sphere position="-25 36 -18" radius="0.08" color="#FFF" material="emissive: #FFF; emissiveIntensity: 0.7"></a-sphere>
+        <a-sphere position="25 39 -22" radius="0.06" color="#FFF" material="emissive: #FFF; emissiveIntensity: 1"></a-sphere>
+        <a-sphere position="0 41 -28" radius="0.07" color="#FFF" material="emissive: #FFF; emissiveIntensity: 0.9"></a-sphere>
+
+        <!-- ===== SNOWY GROUND ===== -->
+        <a-plane position="0 0 5" rotation="-90 0 0" width="140" height="140"
+                 color="#D8E4EC" material="roughness: 0.95" shadow="receive: true"></a-plane>
+
+        <!-- ========== STONE PERIMETER WALL ========== -->
+        <!-- Front wall - left of gate -->
+        <a-box position="-14 1.2 38" width="18" height="2.4" depth="0.6" color="#6B6358" material="roughness: 0.85"></a-box>
+        <a-box position="-14 2.5 38" width="18" height="0.15" depth="0.75" color="#807668" material="roughness: 0.7"></a-box>
+        <a-box position="-14 2.6 38" width="18.2" height="0.06" depth="0.8" color="#EAF0F5"></a-box>
+        <!-- Front wall - right of gate -->
+        <a-box position="14 1.2 38" width="18" height="2.4" depth="0.6" color="#6B6358" material="roughness: 0.85"></a-box>
+        <a-box position="14 2.5 38" width="18" height="0.15" depth="0.75" color="#807668" material="roughness: 0.7"></a-box>
+        <a-box position="14 2.6 38" width="18.2" height="0.06" depth="0.8" color="#EAF0F5"></a-box>
+
+        <!-- Grand Gate Pillars -->
+        <a-box position="-4.5 1.8 38" width="1" height="3.6" depth="1" color="#807668" material="roughness: 0.6"></a-box>
+        <a-box position="4.5 1.8 38" width="1" height="3.6" depth="1" color="#807668" material="roughness: 0.6"></a-box>
+        <a-box position="-4.5 3.7 38" width="1.2" height="0.2" depth="1.2" color="#908878"></a-box>
+        <a-box position="4.5 3.7 38" width="1.2" height="0.2" depth="1.2" color="#908878"></a-box>
+        <a-sphere position="-4.5 4.1 38" radius="0.25" color="#FFD700" material="emissive: #FFA500; emissiveIntensity: 0.8"></a-sphere>
+        <a-sphere position="4.5 4.1 38" radius="0.25" color="#FFD700" material="emissive: #FFA500; emissiveIntensity: 0.8"></a-sphere>
+        <a-box position="-4.5 3.85 38" width="1.3" height="0.05" depth="1.3" color="#EAF0F5"></a-box>
+        <a-box position="4.5 3.85 38" width="1.3" height="0.05" depth="1.3" color="#EAF0F5"></a-box>
+
+        <!-- 🎄 Christmas wreaths on gate pillars -->
+        <a-torus position="-4.5 2.5 38.55" radius="0.35" radius-tubular="0.06" rotation="0 0 0" color="#2E8B57" material="roughness: 0.9"></a-torus>
+        <a-sphere position="-4.5 2.15 38.55" radius="0.06" color="#C0392B"></a-sphere>
+        <a-torus position="4.5 2.5 38.55" radius="0.35" radius-tubular="0.06" rotation="0 0 0" color="#2E8B57" material="roughness: 0.9"></a-torus>
+        <a-sphere position="4.5 2.15 38.55" radius="0.06" color="#C0392B"></a-sphere>
+
+        <!-- Wrought Iron Gate -->
+        <a-box position="0 1.5 38" width="8" height="0.06" depth="0.06" color="#1C1C1C" material="metalness: 0.85"></a-box>
+        <a-box position="0 2.8 38" width="8" height="0.06" depth="0.06" color="#1C1C1C" material="metalness: 0.85"></a-box>
+        <a-box position="0 3.2 38" width="8" height="0.08" depth="0.08" color="#1C1C1C" material="metalness: 0.85"></a-box>
+        <a-cylinder position="-3.5 1.8 38" radius="0.025" height="3" color="#1C1C1C" material="metalness: 0.85"></a-cylinder>
+        <a-cylinder position="-2.8 1.8 38" radius="0.025" height="3" color="#1C1C1C" material="metalness: 0.85"></a-cylinder>
+        <a-cylinder position="-2.1 1.8 38" radius="0.025" height="3" color="#1C1C1C" material="metalness: 0.85"></a-cylinder>
+        <a-cylinder position="-1.4 1.8 38" radius="0.025" height="3" color="#1C1C1C" material="metalness: 0.85"></a-cylinder>
+        <a-cylinder position="-0.7 1.8 38" radius="0.025" height="3" color="#1C1C1C" material="metalness: 0.85"></a-cylinder>
+        <a-cylinder position="0 1.8 38" radius="0.025" height="3" color="#1C1C1C" material="metalness: 0.85"></a-cylinder>
+        <a-cylinder position="0.7 1.8 38" radius="0.025" height="3" color="#1C1C1C" material="metalness: 0.85"></a-cylinder>
+        <a-cylinder position="1.4 1.8 38" radius="0.025" height="3" color="#1C1C1C" material="metalness: 0.85"></a-cylinder>
+        <a-cylinder position="2.1 1.8 38" radius="0.025" height="3" color="#1C1C1C" material="metalness: 0.85"></a-cylinder>
+        <a-cylinder position="2.8 1.8 38" radius="0.025" height="3" color="#1C1C1C" material="metalness: 0.85"></a-cylinder>
+        <a-cylinder position="3.5 1.8 38" radius="0.025" height="3" color="#1C1C1C" material="metalness: 0.85"></a-cylinder>
+        <a-cone position="-3.5 3.4 38" radius-bottom="0.04" radius-top="0" height="0.15" color="#B8860B" material="metalness: 0.9"></a-cone>
+        <a-cone position="-2.1 3.4 38" radius-bottom="0.04" radius-top="0" height="0.15" color="#B8860B" material="metalness: 0.9"></a-cone>
+        <a-cone position="-0.7 3.4 38" radius-bottom="0.04" radius-top="0" height="0.15" color="#B8860B" material="metalness: 0.9"></a-cone>
+        <a-cone position="0.7 3.4 38" radius-bottom="0.04" radius-top="0" height="0.15" color="#B8860B" material="metalness: 0.9"></a-cone>
+        <a-cone position="2.1 3.4 38" radius-bottom="0.04" radius-top="0" height="0.15" color="#B8860B" material="metalness: 0.9"></a-cone>
+        <a-cone position="3.5 3.4 38" radius-bottom="0.04" radius-top="0" height="0.15" color="#B8860B" material="metalness: 0.9"></a-cone>
+
+        <!-- Left/Right/Back walls -->
+        <a-box position="-23 1.2 14" width="0.6" height="2.4" depth="48" color="#6B6358" material="roughness: 0.85"></a-box>
+        <a-box position="-23 2.5 14" width="0.75" height="0.15" depth="48" color="#807668"></a-box>
+        <a-box position="-23 2.6 14" width="0.8" height="0.06" depth="48.2" color="#EAF0F5"></a-box>
+        <a-box position="23 1.2 14" width="0.6" height="2.4" depth="48" color="#6B6358" material="roughness: 0.85"></a-box>
+        <a-box position="23 2.5 14" width="0.75" height="0.15" depth="48" color="#807668"></a-box>
+        <a-box position="23 2.6 14" width="0.8" height="0.06" depth="48.2" color="#EAF0F5"></a-box>
+        <a-box position="0 1.2 -10" width="46" height="2.4" depth="0.6" color="#6B6358" material="roughness: 0.85"></a-box>
+        <a-box position="0 2.5 -10" width="46" height="0.15" depth="0.75" color="#807668"></a-box>
+        <a-box position="0 2.6 -10" width="46.2" height="0.06" depth="0.8" color="#EAF0F5"></a-box>
+
+        <!-- ===== DRIVEWAY ===== -->
+        <a-box position="0 0.02 30" width="4" height="0.04" depth="16" color="#5A5550" material="roughness: 0.7"></a-box>
+        <a-box position="-2.15 0.03 30" width="0.3" height="0.06" depth="16" color="#E8EEF3"></a-box>
+        <a-box position="2.15 0.03 30" width="0.3" height="0.06" depth="16" color="#E8EEF3"></a-box>
+
+        <!-- 🎄 Christmas lights along driveway -->
+        <a-sphere position="-2.15 0.4 28" radius="0.08" color="#FF0000" material="emissive: #FF0000; emissiveIntensity: 0.9">
+            <a-animation attribute="material.emissiveIntensity" from="0.4" to="1" dur="800" direction="alternate" repeat="indefinite"></a-animation>
+        </a-sphere>
+        <a-sphere position="2.15 0.4 28" radius="0.08" color="#00FF00" material="emissive: #00FF00; emissiveIntensity: 0.9">
+            <a-animation attribute="material.emissiveIntensity" from="0.4" to="1" dur="900" direction="alternate" repeat="indefinite"></a-animation>
+        </a-sphere>
+        <a-sphere position="-2.15 0.4 26" radius="0.08" color="#00FF00" material="emissive: #00FF00; emissiveIntensity: 0.9">
+            <a-animation attribute="material.emissiveIntensity" from="0.4" to="1" dur="1000" direction="alternate" repeat="indefinite"></a-animation>
+        </a-sphere>
+        <a-sphere position="2.15 0.4 26" radius="0.08" color="#FF0000" material="emissive: #FF0000; emissiveIntensity: 0.9">
+            <a-animation attribute="material.emissiveIntensity" from="0.4" to="1" dur="700" direction="alternate" repeat="indefinite"></a-animation>
+        </a-sphere>
+        <a-sphere position="-2.15 0.4 30" radius="0.08" color="#FFD700" material="emissive: #FFD700; emissiveIntensity: 0.9">
+            <a-animation attribute="material.emissiveIntensity" from="0.4" to="1" dur="1100" direction="alternate" repeat="indefinite"></a-animation>
+        </a-sphere>
+        <a-sphere position="2.15 0.4 30" radius="0.08" color="#FFD700" material="emissive: #FFD700; emissiveIntensity: 0.9">
+            <a-animation attribute="material.emissiveIntensity" from="0.4" to="1" dur="850" direction="alternate" repeat="indefinite"></a-animation>
+        </a-sphere>
+        <a-sphere position="-2.15 0.4 32" radius="0.08" color="#FF0000" material="emissive: #FF0000; emissiveIntensity: 0.9">
+            <a-animation attribute="material.emissiveIntensity" from="0.4" to="1" dur="950" direction="alternate" repeat="indefinite"></a-animation>
+        </a-sphere>
+        <a-sphere position="2.15 0.4 32" radius="0.08" color="#00FF00" material="emissive: #00FF00; emissiveIntensity: 0.9">
+            <a-animation attribute="material.emissiveIntensity" from="0.4" to="1" dur="750" direction="alternate" repeat="indefinite"></a-animation>
+        </a-sphere>
+
+        <!-- 🚗 BMW CAR BESIDE POOL (RIGHT SIDE) -->
+        <a-gltf-model src="ASSET/bmw.glb" position="13 0.5 20" scale="2.2 2.2 2.2" rotation="0 180 0"></a-gltf-model>
+
+        <!-- ========== MANSION BASE (TWO STOREY) ========== -->
+        <a-box position="0 0.15 0" width="28" height="0.3" depth="22" color="#807668" material="roughness: 0.5" shadow="receive: true"></a-box>
+        <a-plane position="0 0.31 0" rotation="-90 0 0" width="27.8" height="21.8" color="#8B7355" material="roughness: 0.4; metalness: 0.1"></a-plane>
+
+        <!-- ===== GROUND FLOOR EXTERIOR WALLS ===== -->
+        <a-box position="0 2.75 -10.5" width="28" height="5.2" depth="0.4" color="#D0C8B8" material="roughness: 0.65"></a-box>
+        <a-box position="-14 2.75 0" width="0.4" height="5.2" depth="21" color="#D0C8B8" material="roughness: 0.65"></a-box>
+        <a-box position="14 2.75 0" width="0.4" height="5.2" depth="21" color="#D0C8B8" material="roughness: 0.65"></a-box>
+        <a-box position="-10 2.75 10.5" width="8" height="5.2" depth="0.4" color="#D0C8B8" material="roughness: 0.65"></a-box>
+        <a-box position="10 2.75 10.5" width="8" height="5.2" depth="0.4" color="#D0C8B8" material="roughness: 0.65"></a-box>
+        <a-box position="0 4.7 10.5" width="12" height="1.1" depth="0.4" color="#D0C8B8" material="roughness: 0.65"></a-box>
+
+        <!-- ===== GRAND FRONT ENTRANCE ===== -->
+        <a-box position="-3.2 2.5 10.65" width="0.3" height="5" depth="0.2" color="#4A3525"></a-box>
+        <a-box position="3.2 2.5 10.65" width="0.3" height="5" depth="0.2" color="#4A3525"></a-box>
+        <a-box position="-1.6 2.3 10.6" width="3" height="4.2" depth="0.08" color="#B8D4E3" material="transparent: true; opacity: 0.3; metalness: 0.9; roughness: 0.05"></a-box>
+        <a-box position="1.6 2.3 10.6" width="3" height="4.2" depth="0.08" color="#B8D4E3" material="transparent: true; opacity: 0.3; metalness: 0.9; roughness: 0.05"></a-box>
+        <a-cylinder position="-0.3 2.3 10.75" radius="0.04" height="0.3" rotation="0 0 90" color="#B8860B" material="metalness: 0.9"></a-cylinder>
+        <a-cylinder position="0.3 2.3 10.75" radius="0.04" height="0.3" rotation="0 0 90" color="#B8860B" material="metalness: 0.9"></a-cylinder>
+
+        <!-- 🎄 Christmas wreath on front door -->
+        <a-torus position="0 3.5 10.8" radius="0.5" radius-tubular="0.08" color="#2E8B57" material="roughness: 0.9"></a-torus>
+        <a-sphere position="0 3.0 10.85" radius="0.08" color="#C0392B"></a-sphere>
+        <a-sphere position="0.35 3.35 10.85" radius="0.06" color="#FFD700"></a-sphere>
+        <a-sphere position="-0.35 3.35 10.85" radius="0.06" color="#FFD700"></a-sphere>
+
+        <!-- ===== FRONT PORCH ===== -->
+        <a-box position="0 0.25 12.5" width="16" height="0.25" depth="4" color="#807668" material="roughness: 0.5"></a-box>
+        <a-cylinder position="-6 5 13.5" radius="0.35" height="9.5" color="#D0C8B8"></a-cylinder>
+        <a-cylinder position="6 5 13.5" radius="0.35" height="9.5" color="#D0C8B8"></a-cylinder>
+        <a-cylinder position="-2 5 13.5" radius="0.3" height="9.5" color="#D0C8B8"></a-cylinder>
+        <a-cylinder position="2 5 13.5" radius="0.3" height="9.5" color="#D0C8B8"></a-cylinder>
+        <a-box position="0 10 13" width="17" height="0.3" depth="5" color="#3B2F2F" material="roughness: 0.4"></a-box>
+        <a-box position="0 10.18 13" width="17.2" height="0.08" depth="5.2" color="#EAF0F5"></a-box>
+        <a-box position="0 0.08 14.2" width="6" height="0.15" depth="0.8" color="#807668"></a-box>
+        <a-box position="0 -0.05 14.8" width="6" height="0.15" depth="0.8" color="#807668"></a-box>
+
+        <!-- 🎄 Christmas garland along porch columns -->
+        <a-torus position="-6 3 13.5" radius="0.4" radius-tubular="0.05" rotation="0 90 0" color="#2E8B57"></a-torus>
+        <a-torus position="6 3 13.5" radius="0.4" radius-tubular="0.05" rotation="0 90 0" color="#2E8B57"></a-torus>
+        <!-- Christmas string lights along porch roof -->
+        <a-sphere position="-7 9.7 15.3" radius="0.06" color="#FF0000" material="emissive: #FF0000; emissiveIntensity: 1">
+            <a-animation attribute="material.emissiveIntensity" from="0.3" to="1" dur="600" direction="alternate" repeat="indefinite"></a-animation>
+        </a-sphere>
+        <a-sphere position="-5 9.7 15.3" radius="0.06" color="#00FF00" material="emissive: #00FF00; emissiveIntensity: 1">
+            <a-animation attribute="material.emissiveIntensity" from="0.3" to="1" dur="700" direction="alternate" repeat="indefinite"></a-animation>
+        </a-sphere>
+        <a-sphere position="-3 9.7 15.3" radius="0.06" color="#FFD700" material="emissive: #FFD700; emissiveIntensity: 1">
+            <a-animation attribute="material.emissiveIntensity" from="0.3" to="1" dur="800" direction="alternate" repeat="indefinite"></a-animation>
+        </a-sphere>
+        <a-sphere position="-1 9.7 15.3" radius="0.06" color="#0000FF" material="emissive: #4444FF; emissiveIntensity: 1">
+            <a-animation attribute="material.emissiveIntensity" from="0.3" to="1" dur="650" direction="alternate" repeat="indefinite"></a-animation>
+        </a-sphere>
+        <a-sphere position="1 9.7 15.3" radius="0.06" color="#FF0000" material="emissive: #FF0000; emissiveIntensity: 1">
+            <a-animation attribute="material.emissiveIntensity" from="0.3" to="1" dur="750" direction="alternate" repeat="indefinite"></a-animation>
+        </a-sphere>
+        <a-sphere position="3 9.7 15.3" radius="0.06" color="#00FF00" material="emissive: #00FF00; emissiveIntensity: 1">
+            <a-animation attribute="material.emissiveIntensity" from="0.3" to="1" dur="900" direction="alternate" repeat="indefinite"></a-animation>
+        </a-sphere>
+        <a-sphere position="5 9.7 15.3" radius="0.06" color="#FFD700" material="emissive: #FFD700; emissiveIntensity: 1">
+            <a-animation attribute="material.emissiveIntensity" from="0.3" to="1" dur="550" direction="alternate" repeat="indefinite"></a-animation>
+        </a-sphere>
+        <a-sphere position="7 9.7 15.3" radius="0.06" color="#0000FF" material="emissive: #4444FF; emissiveIntensity: 1">
+            <a-animation attribute="material.emissiveIntensity" from="0.3" to="1" dur="850" direction="alternate" repeat="indefinite"></a-animation>
+        </a-sphere>
+
+        <!-- ===== SECOND FLOOR SLAB ===== -->
+        <a-box position="0 5.35 0" width="28" height="0.15" depth="22" color="#A09080" material="roughness: 0.5"></a-box>
+        <a-plane position="0 5.43 0" rotation="-90 0 0" width="27.8" height="21.8" color="#8B7355" material="roughness: 0.4; metalness: 0.1"></a-plane>
+        <!-- Hole in slab for staircase -->
+        <a-box position="12 5.35 -4" width="3.5" height="0.2" depth="12" color="#8B7355" material="transparent: true; opacity: 0"></a-box>
+
+        <!-- ===== SECOND FLOOR EXTERIOR WALLS ===== -->
+        <a-box position="0 8 -10.5" width="28" height="5" depth="0.4" color="#D0C8B8" material="roughness: 0.65"></a-box>
+        <a-box position="-14 8 0" width="0.4" height="5" depth="21" color="#D0C8B8" material="roughness: 0.65"></a-box>
+        <a-box position="14 8 0" width="0.4" height="5" depth="21" color="#D0C8B8" material="roughness: 0.65"></a-box>
+        <a-box position="-10 8 10.5" width="8" height="5" depth="0.4" color="#D0C8B8" material="roughness: 0.65"></a-box>
+        <a-box position="10 8 10.5" width="8" height="5" depth="0.4" color="#D0C8B8" material="roughness: 0.65"></a-box>
+        <a-box position="0 9.8 10.5" width="12" height="1.4" depth="0.4" color="#D0C8B8" material="roughness: 0.65"></a-box>
+
+        <!-- ===== SECOND FLOOR BALCONY ===== -->
+        <a-box position="0 5.45 12.5" width="12" height="0.15" depth="3" color="#807668"></a-box>
+        <a-box position="0 6.3 14" width="12" height="0.06" depth="0.06" color="#1C1C1C" material="metalness: 0.8"></a-box>
+        <a-box position="0 5.8 14" width="12" height="0.06" depth="0.06" color="#1C1C1C" material="metalness: 0.8"></a-box>
+        <a-cylinder position="-5.5 6 14" radius="0.025" height="1.1" color="#1C1C1C" material="metalness: 0.8"></a-cylinder>
+        <a-cylinder position="-4.5 6 14" radius="0.025" height="1.1" color="#1C1C1C" material="metalness: 0.8"></a-cylinder>
+        <a-cylinder position="-3.5 6 14" radius="0.025" height="1.1" color="#1C1C1C" material="metalness: 0.8"></a-cylinder>
+        <a-cylinder position="-2.5 6 14" radius="0.025" height="1.1" color="#1C1C1C" material="metalness: 0.8"></a-cylinder>
+        <a-cylinder position="-1.5 6 14" radius="0.025" height="1.1" color="#1C1C1C" material="metalness: 0.8"></a-cylinder>
+        <a-cylinder position="-0.5 6 14" radius="0.025" height="1.1" color="#1C1C1C" material="metalness: 0.8"></a-cylinder>
+        <a-cylinder position="0.5 6 14" radius="0.025" height="1.1" color="#1C1C1C" material="metalness: 0.8"></a-cylinder>
+        <a-cylinder position="1.5 6 14" radius="0.025" height="1.1" color="#1C1C1C" material="metalness: 0.8"></a-cylinder>
+        <a-cylinder position="2.5 6 14" radius="0.025" height="1.1" color="#1C1C1C" material="metalness: 0.8"></a-cylinder>
+        <a-cylinder position="3.5 6 14" radius="0.025" height="1.1" color="#1C1C1C" material="metalness: 0.8"></a-cylinder>
+        <a-cylinder position="4.5 6 14" radius="0.025" height="1.1" color="#1C1C1C" material="metalness: 0.8"></a-cylinder>
+        <a-cylinder position="5.5 6 14" radius="0.025" height="1.1" color="#1C1C1C" material="metalness: 0.8"></a-cylinder>
+        <a-box position="-6 6.05 12.5" width="0.06" height="1.1" depth="3" color="#1C1C1C" material="metalness: 0.8"></a-box>
+        <a-box position="6 6.05 12.5" width="0.06" height="1.1" depth="3" color="#1C1C1C" material="metalness: 0.8"></a-box>
+
+        <!-- ===== CEILING & ROOF ===== -->
+        <a-plane position="0 10.5 0" rotation="90 0 0" width="28" height="22" color="#FAFAFA" material="roughness: 0.9; side: double"></a-plane>
+        <a-box position="0 10.8 0" width="29" height="0.5" depth="23" color="#3B2F2F" material="roughness: 0.4; metalness: 0.2"></a-box>
+        <a-box position="0 11.1 0" width="29.2" height="0.15" depth="23.2" color="#E8EEF5"></a-box>
+        <a-box position="0 10.6 -11.5" width="29.2" height="0.2" depth="0.25" color="#2C2118"></a-box>
+        <a-box position="0 10.6 11.5" width="29.2" height="0.2" depth="0.25" color="#2C2118"></a-box>
+        <a-box position="-14.6 10.6 0" width="0.25" height="0.2" depth="23" color="#2C2118"></a-box>
+        <a-box position="14.6 10.6 0" width="0.25" height="0.2" depth="23" color="#2C2118"></a-box>
+
+        <!-- 🎄 Christmas lights along roofline -->
+        <a-sphere position="-14 10.85 11.5" radius="0.07" color="#FF0000" material="emissive: #FF0000; emissiveIntensity: 1">
+            <a-animation attribute="material.emissiveIntensity" from="0.2" to="1" dur="500" direction="alternate" repeat="indefinite"></a-animation>
+        </a-sphere>
+        <a-sphere position="-10 10.85 11.5" radius="0.07" color="#00FF00" material="emissive: #00FF00; emissiveIntensity: 1">
+            <a-animation attribute="material.emissiveIntensity" from="0.2" to="1" dur="600" direction="alternate" repeat="indefinite"></a-animation>
+        </a-sphere>
+        <a-sphere position="-6 10.85 11.5" radius="0.07" color="#FFD700" material="emissive: #FFD700; emissiveIntensity: 1">
+            <a-animation attribute="material.emissiveIntensity" from="0.2" to="1" dur="700" direction="alternate" repeat="indefinite"></a-animation>
+        </a-sphere>
+        <a-sphere position="-2 10.85 11.5" radius="0.07" color="#0000FF" material="emissive: #4444FF; emissiveIntensity: 1">
+            <a-animation attribute="material.emissiveIntensity" from="0.2" to="1" dur="550" direction="alternate" repeat="indefinite"></a-animation>
+        </a-sphere>
+        <a-sphere position="2 10.85 11.5" radius="0.07" color="#FF0000" material="emissive: #FF0000; emissiveIntensity: 1">
+            <a-animation attribute="material.emissiveIntensity" from="0.2" to="1" dur="650" direction="alternate" repeat="indefinite"></a-animation>
+        </a-sphere>
+        <a-sphere position="6 10.85 11.5" radius="0.07" color="#00FF00" material="emissive: #00FF00; emissiveIntensity: 1">
+            <a-animation attribute="material.emissiveIntensity" from="0.2" to="1" dur="800" direction="alternate" repeat="indefinite"></a-animation>
+        </a-sphere>
+        <a-sphere position="10 10.85 11.5" radius="0.07" color="#FFD700" material="emissive: #FFD700; emissiveIntensity: 1">
+            <a-animation attribute="material.emissiveIntensity" from="0.2" to="1" dur="450" direction="alternate" repeat="indefinite"></a-animation>
+        </a-sphere>
+        <a-sphere position="14 10.85 11.5" radius="0.07" color="#0000FF" material="emissive: #4444FF; emissiveIntensity: 1">
+            <a-animation attribute="material.emissiveIntensity" from="0.2" to="1" dur="750" direction="alternate" repeat="indefinite"></a-animation>
+        </a-sphere>
+
+        <!-- ===== WINDOWS ===== -->
+        <a-box position="-14.1 3 -5" width="0.1" height="2" depth="3" color="#FFE4B5" material="transparent: true; opacity: 0.4; emissive: #FFD700; emissiveIntensity: 0.3"></a-box>
+        <a-box position="-14.1 3 3" width="0.1" height="2" depth="3" color="#FFE4B5" material="transparent: true; opacity: 0.4; emissive: #FFD700; emissiveIntensity: 0.3"></a-box>
+        <a-box position="14.1 3 -5" width="0.1" height="2" depth="3" color="#FFE4B5" material="transparent: true; opacity: 0.4; emissive: #FFD700; emissiveIntensity: 0.3"></a-box>
+        <a-box position="14.1 3 3" width="0.1" height="2" depth="3" color="#FFE4B5" material="transparent: true; opacity: 0.4; emissive: #FFD700; emissiveIntensity: 0.3"></a-box>
+        <a-box position="-8 3 -10.6" width="3" height="2" depth="0.1" color="#FFE4B5" material="transparent: true; opacity: 0.4; emissive: #FFD700; emissiveIntensity: 0.3"></a-box>
+        <a-box position="8 3 -10.6" width="3" height="2" depth="0.1" color="#FFE4B5" material="transparent: true; opacity: 0.4; emissive: #FFD700; emissiveIntensity: 0.3"></a-box>
+        <a-box position="-14.1 8.2 -5" width="0.1" height="2" depth="2.5" color="#FFE4B5" material="transparent: true; opacity: 0.35; emissive: #FFD700; emissiveIntensity: 0.25"></a-box>
+        <a-box position="-14.1 8.2 3" width="0.1" height="2" depth="2.5" color="#FFE4B5" material="transparent: true; opacity: 0.35; emissive: #FFD700; emissiveIntensity: 0.25"></a-box>
+        <a-box position="14.1 8.2 -5" width="0.1" height="2" depth="2.5" color="#FFE4B5" material="transparent: true; opacity: 0.35; emissive: #FFD700; emissiveIntensity: 0.25"></a-box>
+        <a-box position="14.1 8.2 3" width="0.1" height="2" depth="2.5" color="#FFE4B5" material="transparent: true; opacity: 0.35; emissive: #FFD700; emissiveIntensity: 0.25"></a-box>
+        <a-box position="-8 8.2 -10.6" width="2.5" height="2" depth="0.1" color="#FFE4B5" material="transparent: true; opacity: 0.35; emissive: #FFD700; emissiveIntensity: 0.25"></a-box>
+        <a-box position="8 8.2 -10.6" width="2.5" height="2" depth="0.1" color="#FFE4B5" material="transparent: true; opacity: 0.35; emissive: #FFD700; emissiveIntensity: 0.25"></a-box>
+
+        <!-- ===== GROUND FLOOR INTERIOR WALLS ===== -->
+        <a-box position="-5 2.75 -6" width="0.25" height="5.2" depth="9" color="#F0EBE0" material="roughness: 0.8"></a-box>
+        <a-box position="-5 2.75 6" width="0.25" height="5.2" depth="9" color="#F0EBE0" material="roughness: 0.8"></a-box>
+        <a-box position="-5 4.6 0" width="0.25" height="1.5" depth="3" color="#F0EBE0" material="roughness: 0.8"></a-box>
+        <a-box position="5 2.75 -6" width="0.25" height="5.2" depth="9" color="#F0EBE0" material="roughness: 0.8"></a-box>
+        <a-box position="5 2.75 6" width="0.25" height="5.2" depth="9" color="#F0EBE0" material="roughness: 0.8"></a-box>
+        <a-box position="5 4.6 0" width="0.25" height="1.5" depth="3" color="#F0EBE0" material="roughness: 0.8"></a-box>
+        <!-- Ground floor ceiling -->
+        <a-plane position="0 5.3 0" rotation="90 0 0" width="28" height="22" color="#FAF8F0" material="roughness: 0.9; side: double"></a-plane>
+
+        <!-- =============== GRAND HALL / FOYER (CENTER) =============== -->
+        <a-plane position="0 0.32 2" rotation="-90 0 0" width="10" height="16" color="#B09E8A" material="roughness: 0.35; metalness: 0.15"></a-plane>
+        <a-plane position="0 0.33 2" rotation="-90 0 0" width="4" height="14" color="#E8E0D0" material="roughness: 0.15; metalness: 0.2"></a-plane>
+
+        <!-- Grand Chandelier -->
+        <a-entity position="0 4.8 2">
+            <a-cylinder radius="0.02" height="0.8" color="#B8860B" material="metalness: 0.9"></a-cylinder>
+            <a-ring position="0 -0.3 0" radius-inner="0.6" radius-outer="0.65" rotation="90 0 0" color="#B8860B" material="metalness: 0.9"></a-ring>
+            <a-ring position="0 -0.5 0" radius-inner="0.9" radius-outer="0.95" rotation="90 0 0" color="#B8860B" material="metalness: 0.9"></a-ring>
+            <a-sphere position="0.6 -0.3 0" radius="0.06" color="#FFF" material="emissive: #FFD700; emissiveIntensity: 1"></a-sphere>
+            <a-sphere position="-0.6 -0.3 0" radius="0.06" color="#FFF" material="emissive: #FFD700; emissiveIntensity: 1"></a-sphere>
+            <a-sphere position="0 -0.3 0.6" radius="0.06" color="#FFF" material="emissive: #FFD700; emissiveIntensity: 1"></a-sphere>
+            <a-sphere position="0 -0.3 -0.6" radius="0.06" color="#FFF" material="emissive: #FFD700; emissiveIntensity: 1"></a-sphere>
+            <a-sphere position="0.9 -0.5 0" radius="0.06" color="#FFF" material="emissive: #FFD700; emissiveIntensity: 1"></a-sphere>
+            <a-sphere position="-0.9 -0.5 0" radius="0.06" color="#FFF" material="emissive: #FFD700; emissiveIntensity: 1"></a-sphere>
+            <a-sphere position="0 -0.5 0.9" radius="0.06" color="#FFF" material="emissive: #FFD700; emissiveIntensity: 1"></a-sphere>
+            <a-sphere position="0 -0.5 -0.9" radius="0.06" color="#FFF" material="emissive: #FFD700; emissiveIntensity: 1"></a-sphere>
+        </a-entity>
+
+        <!-- ===== 🎄 GRAND CHRISTMAS TREE (Center of foyer) ===== -->
+        <a-entity position="0 0.35 4">
+            <!-- Tree trunk -->
+            <a-cylinder radius="0.15" height="0.5" color="#5C3D2E" position="0 0.25 0"></a-cylinder>
+            <!-- Tree layers -->
+            <a-cone position="0 1.0 0" radius-bottom="1.8" radius-top="0.1" height="1.5" color="#1B5E20" material="roughness: 0.9"></a-cone>
+            <a-cone position="0 1.8 0" radius-bottom="1.4" radius-top="0.1" height="1.3" color="#2E7D32" material="roughness: 0.9"></a-cone>
+            <a-cone position="0 2.5 0" radius-bottom="1.0" radius-top="0.05" height="1.1" color="#388E3C" material="roughness: 0.9"></a-cone>
+            <a-cone position="0 3.1 0" radius-bottom="0.6" radius-top="0.03" height="0.8" color="#43A047" material="roughness: 0.9"></a-cone>
+            <!-- Star on top -->
+            <a-sphere position="0 3.6 0" radius="0.15" color="#FFD700" material="emissive: #FFD700; emissiveIntensity: 1.5">
+                <a-animation attribute="material.emissiveIntensity" from="0.8" to="1.8" dur="1000" direction="alternate" repeat="indefinite"></a-animation>
+            </a-sphere>
+            <!-- Ornaments -->
+            <a-sphere position="0.8 0.7 0.8" radius="0.08" color="#FF0000" material="emissive: #FF0000; emissiveIntensity: 0.5; metalness: 0.8"></a-sphere>
+            <a-sphere position="-0.7 0.8 -0.6" radius="0.08" color="#FFD700" material="emissive: #FFD700; emissiveIntensity: 0.5; metalness: 0.8"></a-sphere>
+            <a-sphere position="0.5 1.3 -0.5" radius="0.07" color="#0000FF" material="emissive: #4444FF; emissiveIntensity: 0.5; metalness: 0.8"></a-sphere>
+            <a-sphere position="-0.4 1.5 0.6" radius="0.07" color="#FF0000" material="emissive: #FF0000; emissiveIntensity: 0.5; metalness: 0.8"></a-sphere>
+            <a-sphere position="0.3 2.0 0.4" radius="0.06" color="#00FF00" material="emissive: #00FF00; emissiveIntensity: 0.5; metalness: 0.8"></a-sphere>
+            <a-sphere position="-0.3 2.2 -0.3" radius="0.06" color="#FFD700" material="emissive: #FFD700; emissiveIntensity: 0.5; metalness: 0.8"></a-sphere>
+            <a-sphere position="0.1 2.6 0.3" radius="0.05" color="#FF0000" material="emissive: #FF0000; emissiveIntensity: 0.5; metalness: 0.8"></a-sphere>
+            <a-sphere position="-0.6 1.0 0.9" radius="0.07" color="#C0C0C0" material="emissive: #FFFFFF; emissiveIntensity: 0.3; metalness: 0.9"></a-sphere>
+            <a-sphere position="1.0 0.6 -0.3" radius="0.08" color="#00FF00" material="emissive: #00FF00; emissiveIntensity: 0.5; metalness: 0.8"></a-sphere>
+            <!-- Twinkling lights on tree -->
+            <a-sphere position="1.2 0.5 0.5" radius="0.04" color="#FFF" material="emissive: #FF0000; emissiveIntensity: 1">
+                <a-animation attribute="material.emissiveIntensity" from="0.2" to="1.2" dur="400" direction="alternate" repeat="indefinite"></a-animation>
+            </a-sphere>
+            <a-sphere position="-1.0 0.6 0.3" radius="0.04" color="#FFF" material="emissive: #00FF00; emissiveIntensity: 1">
+                <a-animation attribute="material.emissiveIntensity" from="0.2" to="1.2" dur="500" direction="alternate" repeat="indefinite"></a-animation>
+            </a-sphere>
+            <a-sphere position="0.6 1.4 0.7" radius="0.04" color="#FFF" material="emissive: #FFD700; emissiveIntensity: 1">
+                <a-animation attribute="material.emissiveIntensity" from="0.2" to="1.2" dur="350" direction="alternate" repeat="indefinite"></a-animation>
+            </a-sphere>
+            <a-sphere position="-0.5 1.7 -0.5" radius="0.04" color="#FFF" material="emissive: #4444FF; emissiveIntensity: 1">
+                <a-animation attribute="material.emissiveIntensity" from="0.2" to="1.2" dur="450" direction="alternate" repeat="indefinite"></a-animation>
+            </a-sphere>
+            <a-sphere position="0.2 2.3 -0.4" radius="0.04" color="#FFF" material="emissive: #FF0000; emissiveIntensity: 1">
+                <a-animation attribute="material.emissiveIntensity" from="0.2" to="1.2" dur="550" direction="alternate" repeat="indefinite"></a-animation>
+            </a-sphere>
+            <!-- 🎁 Presents under the tree -->
+            <a-box position="-0.6 0.15 0.8" width="0.4" height="0.3" depth="0.35" color="#C0392B">
+                <a-box position="0 0.02 0" width="0.42" height="0.05" depth="0.37" color="#FFD700"></a-box>
+                <a-box position="0 0.02 0" width="0.05" height="0.32" depth="0.37" color="#FFD700"></a-box>
+            </a-box>
+            <a-box position="0.5 0.12 0.9" width="0.35" height="0.25" depth="0.3" color="#2980B9">
+                <a-box position="0 0.02 0" width="0.37" height="0.04" depth="0.32" color="#C0C0C0"></a-box>
+            </a-box>
+            <a-box position="0 0.1 1.1" width="0.3" height="0.2" depth="0.25" color="#27AE60">
+                <a-box position="0 0.02 0" width="0.32" height="0.04" depth="0.27" color="#FF0000"></a-box>
+            </a-box>
+            <a-box position="0.8 0.15 0.6" width="0.45" height="0.3" depth="0.4" color="#8E44AD">
+                <a-box position="0 0.02 0" width="0.47" height="0.04" depth="0.42" color="#FFD700"></a-box>
+            </a-box>
+            <a-box position="-0.3 0.1 1.2" width="0.25" height="0.2" depth="0.2" color="#FFD700">
+                <a-box position="0 0.02 0" width="0.27" height="0.04" depth="0.22" color="#C0392B"></a-box>
+            </a-box>
+        </a-entity>
+
+        <!-- ===== REALISTIC WALKABLE STAIRCASE (Right side, along right wall) ===== -->
+        <!-- The staircase is a long ramp from ground floor to second floor along the right interior.
+             It goes from z=8 (front) to z=-8 (back), rising from y=0.35 to y=5.35.
+             The ramp is 3 units wide, positioned at x=12. -->
+        <a-entity id="staircase-ramp">
+            <!-- Visual ramp surface - a tilted plane -->
+            <a-box position="12 2.85 0" width="3" height="0.15" depth="16"
+                   rotation="17.3 0 0" color="#5C3D2E" material="roughness: 0.4; metalness: 0.1"></a-box>
+            <!-- Red carpet runner on ramp -->
+            <a-box position="12 2.88 0" width="1.8" height="0.03" depth="15.8"
+                   rotation="17.3 0 0" color="#8B0000" material="roughness: 0.8"></a-box>
+            <!-- Stair tread lines (visual only, for realism) -->
+            <a-box position="12 0.65 7" width="3" height="0.08" depth="0.08" color="#4A3525"></a-box>
+            <a-box position="12 0.96 6" width="3" height="0.08" depth="0.08" color="#4A3525"></a-box>
+            <a-box position="12 1.27 5" width="3" height="0.08" depth="0.08" color="#4A3525"></a-box>
+            <a-box position="12 1.58 4" width="3" height="0.08" depth="0.08" color="#4A3525"></a-box>
+            <a-box position="12 1.89 3" width="3" height="0.08" depth="0.08" color="#4A3525"></a-box>
+            <a-box position="12 2.20 2" width="3" height="0.08" depth="0.08" color="#4A3525"></a-box>
+            <a-box position="12 2.51 1" width="3" height="0.08" depth="0.08" color="#4A3525"></a-box>
+            <a-box position="12 2.82 0" width="3" height="0.08" depth="0.08" color="#4A3525"></a-box>
+            <a-box position="12 3.13 -1" width="3" height="0.08" depth="0.08" color="#4A3525"></a-box>
+            <a-box position="12 3.44 -2" width="3" height="0.08" depth="0.08" color="#4A3525"></a-box>
+            <a-box position="12 3.75 -3" width="3" height="0.08" depth="0.08" color="#4A3525"></a-box>
+            <a-box position="12 4.06 -4" width="3" height="0.08" depth="0.08" color="#4A3525"></a-box>
+            <a-box position="12 4.37 -5" width="3" height="0.08" depth="0.08" color="#4A3525"></a-box>
+            <a-box position="12 4.68 -6" width="3" height="0.08" depth="0.08" color="#4A3525"></a-box>
+            <a-box position="12 4.99 -7" width="3" height="0.08" depth="0.08" color="#4A3525"></a-box>
+            <a-box position="12 5.30 -8" width="3" height="0.08" depth="0.08" color="#4A3525"></a-box>
+            <!-- Left railing (gold) -->
+            <a-box position="10.4 3.5 0" width="0.08" height="1.0" depth="16" rotation="17.3 0 0" color="#B8860B" material="metalness: 0.8"></a-box>
+            <!-- Right railing (gold, against wall) -->
+            <a-box position="13.6 3.5 0" width="0.08" height="1.0" depth="16" rotation="17.3 0 0" color="#B8860B" material="metalness: 0.8"></a-box>
+            <!-- Railing vertical posts -->
+            <a-cylinder position="10.4 0.8 7" radius="0.03" height="1.2" color="#B8860B" material="metalness: 0.8"></a-cylinder>
+            <a-cylinder position="10.4 1.4 5" radius="0.03" height="1.2" color="#B8860B" material="metalness: 0.8"></a-cylinder>
+            <a-cylinder position="10.4 2.0 3" radius="0.03" height="1.2" color="#B8860B" material="metalness: 0.8"></a-cylinder>
+            <a-cylinder position="10.4 2.6 1" radius="0.03" height="1.2" color="#B8860B" material="metalness: 0.8"></a-cylinder>
+            <a-cylinder position="10.4 3.2 -1" radius="0.03" height="1.2" color="#B8860B" material="metalness: 0.8"></a-cylinder>
+            <a-cylinder position="10.4 3.8 -3" radius="0.03" height="1.2" color="#B8860B" material="metalness: 0.8"></a-cylinder>
+            <a-cylinder position="10.4 4.4 -5" radius="0.03" height="1.2" color="#B8860B" material="metalness: 0.8"></a-cylinder>
+            <a-cylinder position="10.4 5.0 -7" radius="0.03" height="1.2" color="#B8860B" material="metalness: 0.8"></a-cylinder>
+            <!-- 🎄 Christmas garland on railing -->
+            <a-torus position="10.4 1.1 6" radius="0.2" radius-tubular="0.04" rotation="90 0 0" color="#2E8B57"></a-torus>
+            <a-torus position="10.4 2.3 2" radius="0.2" radius-tubular="0.04" rotation="90 0 0" color="#2E8B57"></a-torus>
+            <a-torus position="10.4 3.5 -2" radius="0.2" radius-tubular="0.04" rotation="90 0 0" color="#2E8B57"></a-torus>
+            <a-torus position="10.4 4.7 -6" radius="0.2" radius-tubular="0.04" rotation="90 0 0" color="#2E8B57"></a-torus>
+            <!-- Small red bows -->
+            <a-sphere position="10.4 1.1 6" radius="0.05" color="#C0392B"></a-sphere>
+            <a-sphere position="10.4 2.3 2" radius="0.05" color="#C0392B"></a-sphere>
+            <a-sphere position="10.4 3.5 -2" radius="0.05" color="#C0392B"></a-sphere>
+            <a-sphere position="10.4 4.7 -6" radius="0.05" color="#C0392B"></a-sphere>
+            <!-- Staircase bottom landing -->
+            <a-box position="12 0.35 8.5" width="3" height="0.1" depth="1" color="#5C3D2E"></a-box>
+            <!-- Staircase top landing -->
+            <a-box position="12 5.35 -9" width="3" height="0.1" depth="2" color="#5C3D2E"></a-box>
+        </a-entity>
+
+        <!-- =============== LIVING ROOM (LEFT WING) =============== -->
+        <a-plane position="-9.5 0.32 0" rotation="-90 0 0" width="9" height="20" color="#A0826D" material="roughness: 0.5"></a-plane>
+        <a-plane position="-9.5 0.33 -2" rotation="-90 0 0" width="6" height="5" color="#C4A35A" material="roughness: 0.8"></a-plane>
+
+        <!-- L-shaped luxury sofa -->
+        <a-entity position="-9.5 0.35 -6">
+            <a-box position="0 0.3 0" width="5.5" height="0.6" depth="1.8" color="#2C3E50"></a-box>
+            <a-box position="0 0.8 -0.7" width="5.5" height="0.6" depth="0.3" color="#2C3E50"></a-box>
+            <a-box position="-2.5 0.6 0" width="0.4" height="0.8" depth="1.8" color="#2C3E50"></a-box>
+            <a-box position="2.5 0.3 1" width="1" height="0.6" depth="3.5" color="#2C3E50"></a-box>
+            <a-box position="-1.5 0.65 0" width="1.6" height="0.15" depth="1.5" color="#34495E"></a-box>
+            <a-box position="0.3 0.65 0" width="1.6" height="0.15" depth="1.5" color="#34495E"></a-box>
+            <!-- 🎄 Christmas throw pillows -->
+            <a-box position="-2 0.85 -0.3" width="0.5" height="0.5" depth="0.15" color="#C0392B" rotation="0 0 5"></a-box>
+            <a-box position="1 0.85 -0.3" width="0.5" height="0.5" depth="0.15" color="#27AE60" rotation="0 0 -5"></a-box>
+        </a-entity>
+
+        <!-- Glass coffee table -->
+        <a-entity position="-9 0.35 -3">
+            <a-box position="0 0.4 0" width="2.2" height="0.06" depth="1.2" color="#B8D4E3" material="transparent: true; opacity: 0.45; metalness: 0.7; roughness: 0.05"></a-box>
+            <a-cylinder position="-0.9 0.2 -0.5" radius="0.04" height="0.4" color="#B8860B" material="metalness: 0.8"></a-cylinder>
+            <a-cylinder position="0.9 0.2 -0.5" radius="0.04" height="0.4" color="#B8860B" material="metalness: 0.8"></a-cylinder>
+            <a-cylinder position="-0.9 0.2 0.5" radius="0.04" height="0.4" color="#B8860B" material="metalness: 0.8"></a-cylinder>
+            <a-cylinder position="0.9 0.2 0.5" radius="0.04" height="0.4" color="#B8860B" material="metalness: 0.8"></a-cylinder>
+        </a-entity>
+
+        <!-- Large TV Wall -->
+        <a-entity position="-9 0.35 -9.5">
+            <a-box position="0 0.4 0" width="5" height="0.8" depth="0.8" color="#1C1C1C" material="roughness: 0.3"></a-box>
+            <a-box position="0 2 -0.2" width="4.5" height="2.5" depth="0.12" color="#0A0A0A">
+                <a-plane position="0 0 0.07" width="4.2" height="2.3" color="#1a1a2e" material="emissive: #1E90FF; emissiveIntensity: 0.2"></a-plane>
+            </a-box>
+            <a-box position="0 0.9 0.25" width="3" height="0.1" depth="0.15" color="#1C1C1C" material="metalness: 0.6"></a-box>
+        </a-entity>
+
+        <!-- 🎄 Christmas stockings by fireplace area -->
+        <a-entity position="-13.3 0.35 0">
+            <!-- Fireplace -->
+            <a-box position="0 0.8 0" width="2.5" height="1.6" depth="0.8" color="#8B4513"></a-box>
+            <a-box position="0 0.5 0.3" width="1.5" height="0.8" depth="0.2" color="#1C1C1C"></a-box>
+            <!-- Fire glow -->
+            <a-sphere position="0 0.5 0.2" radius="0.3" color="#FF4500" material="emissive: #FF4500; emissiveIntensity: 0.8; transparent: true; opacity: 0.6">
+                <a-animation attribute="material.emissiveIntensity" from="0.5" to="1.2" dur="300" direction="alternate" repeat="indefinite"></a-animation>
+            </a-sphere>
+            <a-sphere position="0.2 0.4 0.2" radius="0.2" color="#FF6600" material="emissive: #FFD700; emissiveIntensity: 0.6; transparent: true; opacity: 0.5">
+                <a-animation attribute="material.emissiveIntensity" from="0.3" to="1" dur="400" direction="alternate" repeat="indefinite"></a-animation>
+            </a-sphere>
+            <!-- Mantle -->
+            <a-box position="0 1.65 0" width="2.8" height="0.1" depth="0.9" color="#5C3D2E"></a-box>
+            <!-- Stockings hanging from mantle -->
+            <a-box position="-0.8 1.3 0.4" width="0.25" height="0.5" depth="0.05" color="#C0392B"></a-box>
+            <a-box position="-0.4 1.3 0.4" width="0.25" height="0.5" depth="0.05" color="#27AE60"></a-box>
+            <a-box position="0 1.3 0.4" width="0.25" height="0.5" depth="0.05" color="#C0392B"></a-box>
+            <a-box position="0.4 1.3 0.4" width="0.25" height="0.5" depth="0.05" color="#27AE60"></a-box>
+            <a-box position="0.8 1.3 0.4" width="0.25" height="0.5" depth="0.05" color="#C0392B"></a-box>
+            <!-- Garland on mantle -->
+            <a-torus position="0 1.7 0.45" radius="0.8" radius-tubular="0.04" rotation="90 0 0" segments-radial="8" segments-tubular="16" color="#2E8B57"></a-torus>
+        </a-entity>
+
+        <!-- Grand piano -->
+        <a-entity position="-11 0.35 5">
+            <a-box position="0 0.5 0" width="2.5" height="0.15" depth="2" color="#0A0A0A" material="roughness: 0.15; metalness: 0.3"></a-box>
+            <a-box position="-1 0.25 -0.8" width="0.12" height="0.5" depth="0.12" color="#0A0A0A"></a-box>
+            <a-box position="1 0.25 -0.8" width="0.12" height="0.5" depth="0.12" color="#0A0A0A"></a-box>
+            <a-box position="0 0.25 0.8" width="0.12" height="0.5" depth="0.12" color="#0A0A0A"></a-box>
+            <a-box position="0 0.9 -0.3" width="2.3" height="0.06" depth="1.5" rotation="-30 0 0" color="#0A0A0A" material="roughness: 0.15; metalness: 0.3"></a-box>
+            <a-box position="0 0.3 1.5" width="1.5" height="0.06" depth="0.5" color="#0A0A0A"></a-box>
+        </a-entity>
+
+        <!-- Floor lamp -->
+        <a-entity position="-13 0.35 -5">
+            <a-cylinder radius="0.2" height="0.05" color="#B8860B" material="metalness: 0.7"></a-cylinder>
+            <a-cylinder position="0 0.9 0" radius="0.03" height="1.8" color="#B8860B" material="metalness: 0.7"></a-cylinder>
+            <a-cone position="0 1.9 0" radius-bottom="0.35" radius-top="0.15" height="0.5" color="#F5E6CC" material="emissive: #FFD700; emissiveIntensity: 0.7; side: double"></a-cone>
+        </a-entity>
+
+        <!-- Bookshelf -->
+        <a-entity position="-13.3 0.35 -7">
+            <a-box position="0 1.4 0" width="0.7" height="2.8" depth="2.2" color="#4A3525"></a-box>
+            <a-box position="0 0.5 0" width="0.6" height="0.06" depth="2.1" color="#5C3D2E"></a-box>
+            <a-box position="0 1.2 0" width="0.6" height="0.06" depth="2.1" color="#5C3D2E"></a-box>
+            <a-box position="0 1.9 0" width="0.6" height="0.06" depth="2.1" color="#5C3D2E"></a-box>
+            <a-box position="0.2 0.7 0.6" width="0.08" height="0.35" depth="0.2" color="#C0392B"></a-box>
+            <a-box position="0.2 0.7 0.35" width="0.08" height="0.3" depth="0.2" color="#2980B9"></a-box>
+            <a-box position="0.2 0.7 0.1" width="0.08" height="0.35" depth="0.2" color="#27AE60"></a-box>
+            <a-box position="0.2 1.4 0.5" width="0.08" height="0.3" depth="0.2" color="#F39C12"></a-box>
+            <a-box position="0.2 1.4 0.2" width="0.08" height="0.35" depth="0.2" color="#8E44AD"></a-box>
+        </a-entity>
+
+        <!-- =============== KITCHEN / DINING (RIGHT WING) =============== -->
+        <a-plane position="9.5 0.32 0" rotation="-90 0 0" width="9" height="20" color="#C4B99A" material="roughness: 0.4; metalness: 0.1"></a-plane>
+
+        <!-- Kitchen island -->
+        <a-entity position="9 0.35 -5">
+            <a-box position="0 0.5 0" width="3" height="1" depth="1.5" color="#E8E0D0"></a-box>
+            <a-box position="0 1.05 0" width="3.1" height="0.08" depth="1.6" color="#D0C8B8" material="roughness: 0.15; metalness: 0.2"></a-box>
+        </a-entity>
+
+        <!-- Kitchen cabinets -->
+        <a-box position="9.5 1.5 -10" width="7" height="2.8" depth="0.6" color="#E8E0D0"></a-box>
+        <a-box position="9.5 3 -10" width="7.2" height="0.08" depth="0.7" color="#D0C8B8"></a-box>
+
+        <!-- Refrigerator -->
+        <a-box position="13 1.5 -8" width="1.2" height="3" depth="0.9" color="#C0C0C0" material="metalness: 0.7; roughness: 0.3"></a-box>
+        <a-cylinder position="12.5 1.5 -7.55" radius="0.02" height="0.5" rotation="0 0 0" color="#999" material="metalness: 0.8"></a-cylinder>
+
+        <!-- Dining table -->
+        <a-entity position="9.5 0.35 5">
+            <a-box position="0 0.5 0" width="3.5" height="0.1" depth="2" color="#4A3525" material="roughness: 0.3; metalness: 0.1"></a-box>
+            <a-cylinder position="-1.3 0.25 -0.7" radius="0.06" height="0.5" color="#3B2F2F"></a-cylinder>
+            <a-cylinder position="1.3 0.25 -0.7" radius="0.06" height="0.5" color="#3B2F2F"></a-cylinder>
+            <a-cylinder position="-1.3 0.25 0.7" radius="0.06" height="0.5" color="#3B2F2F"></a-cylinder>
+            <a-cylinder position="1.3 0.25 0.7" radius="0.06" height="0.5" color="#3B2F2F"></a-cylinder>
+            <!-- 🎄 Christmas centerpiece on table -->
+            <a-cylinder position="0 0.65 0" radius="0.3" height="0.15" color="#2E8B57"></a-cylinder>
+            <a-sphere position="0 0.8 0" radius="0.06" color="#C0392B"></a-sphere>
+            <a-sphere position="0.15 0.75 0.1" radius="0.04" color="#FFD700"></a-sphere>
+            <a-sphere position="-0.1 0.75 -0.1" radius="0.04" color="#FF0000"></a-sphere>
+            <!-- Candles -->
+            <a-cylinder position="0.8 0.7 0" radius="0.03" height="0.25" color="#F5F0E8"></a-cylinder>
+            <a-sphere position="0.8 0.85 0" radius="0.02" color="#FFD700" material="emissive: #FF6600; emissiveIntensity: 1">
+                <a-animation attribute="material.emissiveIntensity" from="0.6" to="1.2" dur="200" direction="alternate" repeat="indefinite"></a-animation>
+            </a-sphere>
+            <a-cylinder position="-0.8 0.7 0" radius="0.03" height="0.25" color="#F5F0E8"></a-cylinder>
+            <a-sphere position="-0.8 0.85 0" radius="0.02" color="#FFD700" material="emissive: #FF6600; emissiveIntensity: 1">
+                <a-animation attribute="material.emissiveIntensity" from="0.6" to="1.2" dur="250" direction="alternate" repeat="indefinite"></a-animation>
+            </a-sphere>
+        </a-entity>
+
+        <!-- Dining chairs -->
+        <a-entity position="7.5 0.35 5">
+            <a-box position="0 0.3 0" width="0.6" height="0.6" depth="0.6" color="#4A3525"></a-box>
+            <a-box position="0 0.65 -0.25" width="0.6" height="0.7" depth="0.08" color="#4A3525"></a-box>
+        </a-entity>
+        <a-entity position="11.5 0.35 5">
+            <a-box position="0 0.3 0" width="0.6" height="0.6" depth="0.6" color="#4A3525"></a-box>
+            <a-box position="0 0.65 -0.25" width="0.6" height="0.7" depth="0.08" color="#4A3525"></a-box>
+        </a-entity>
+        <a-entity position="9.5 0.35 3.5">
+            <a-box position="0 0.3 0" width="0.6" height="0.6" depth="0.6" color="#4A3525"></a-box>
+            <a-box position="0 0.65 0.25" width="0.6" height="0.7" depth="0.08" color="#4A3525"></a-box>
+        </a-entity>
+        <a-entity position="9.5 0.35 6.5">
+            <a-box position="0 0.3 0" width="0.6" height="0.6" depth="0.6" color="#4A3525"></a-box>
+            <a-box position="0 0.65 -0.25" width="0.6" height="0.7" depth="0.08" color="#4A3525"></a-box>
+        </a-entity>
+
+        <!-- Dining chandelier -->
+        <a-entity position="9.5 4.8 5">
+            <a-cylinder radius="0.015" height="0.6" color="#B8860B" material="metalness: 0.9"></a-cylinder>
+            <a-ring position="0 -0.2 0" radius-inner="0.4" radius-outer="0.45" rotation="90 0 0" color="#B8860B" material="metalness: 0.9"></a-ring>
+            <a-sphere position="0.4 -0.2 0" radius="0.05" color="#FFF" material="emissive: #FFD700; emissiveIntensity: 0.9"></a-sphere>
+            <a-sphere position="-0.4 -0.2 0" radius="0.05" color="#FFF" material="emissive: #FFD700; emissiveIntensity: 0.9"></a-sphere>
+            <a-sphere position="0 -0.2 0.4" radius="0.05" color="#FFF" material="emissive: #FFD700; emissiveIntensity: 0.9"></a-sphere>
+            <a-sphere position="0 -0.2 -0.4" radius="0.05" color="#FFF" material="emissive: #FFD700; emissiveIntensity: 0.9"></a-sphere>
+        </a-entity>
+
+        <!-- =============== SECOND FLOOR INTERIOR =============== -->
+        <a-box position="0 8 0" width="0.25" height="5" depth="21" color="#F0EBE0" material="roughness: 0.8"></a-box>
+        <a-box position="0 9.8 5" width="0.25" height="1.4" depth="3" color="#F0EBE0"></a-box>
+
+        <!-- ===== MASTER BEDROOM (Left side) ===== -->
+        <a-plane position="-7 5.44 0" rotation="-90 0 0" width="14" height="21" color="#C4A882" material="roughness: 0.45"></a-plane>
+        <a-plane position="-7 5.45 -3" rotation="-90 0 0" width="6" height="5" color="#8B0000" material="roughness: 0.85"></a-plane>
+
+        <!-- King bed -->
+        <a-entity position="-7 5.45 -7">
+            <a-box position="0 0.3 0" width="4" height="0.6" depth="3" color="#4A3525"></a-box>
+            <a-box position="0 0.65 0" width="3.8" height="0.25" depth="2.8" color="#F5F0E8"></a-box>
+            <a-box position="-1 0.85 -1.1" width="0.8" height="0.15" depth="0.5" color="#FFFFFF"></a-box>
+            <a-box position="0 0.85 -1.1" width="0.8" height="0.15" depth="0.5" color="#FFFFFF"></a-box>
+            <a-box position="1 0.85 -1.1" width="0.8" height="0.15" depth="0.5" color="#FFFFFF"></a-box>
+            <a-box position="0 0.8 0.4" width="3.6" height="0.1" depth="1.8" color="#C0392B"></a-box>
+            <a-box position="0 1.3 -1.6" width="4" height="1.5" depth="0.2" color="#3B2F2F">
+                <a-box position="0 0 0.12" width="3.7" height="1.3" depth="0.06" color="#4A3828"></a-box>
+            </a-box>
+        </a-entity>
+
+        <!-- Nightstands -->
+        <a-entity position="-9.3 5.45 -8.2">
+            <a-box position="0 0.3 0" width="0.8" height="0.6" depth="0.6" color="#4A3525"></a-box>
+            <a-cylinder position="0 0.7 0" radius="0.12" height="0.5" color="#B8860B" material="metalness: 0.6">
+                <a-cone position="0 0.4 0" radius-bottom="0.2" radius-top="0.08" height="0.3" color="#F5E6CC" material="emissive: #FFD700; emissiveIntensity: 0.6"></a-cone>
+            </a-cylinder>
+        </a-entity>
+        <a-entity position="-4.7 5.45 -8.2">
+            <a-box position="0 0.3 0" width="0.8" height="0.6" depth="0.6" color="#4A3525"></a-box>
+            <a-cylinder position="0 0.7 0" radius="0.12" height="0.5" color="#B8860B" material="metalness: 0.6">
+                <a-cone position="0 0.4 0" radius-bottom="0.2" radius-top="0.08" height="0.3" color="#F5E6CC" material="emissive: #FFD700; emissiveIntensity: 0.6"></a-cone>
+            </a-cylinder>
+        </a-entity>
+
+        <!-- 🎄 Small Christmas tree in master bedroom -->
+        <a-entity position="-12 5.45 5">
+            <a-cylinder radius="0.08" height="0.3" color="#5C3D2E" position="0 0.15 0"></a-cylinder>
+            <a-cone position="0 0.6 0" radius-bottom="0.6" radius-top="0.05" height="0.8" color="#2E7D32"></a-cone>
+            <a-cone position="0 1.1 0" radius-bottom="0.4" radius-top="0.03" height="0.6" color="#388E3C"></a-cone>
+            <a-sphere position="0 1.45 0" radius="0.06" color="#FFD700" material="emissive: #FFD700; emissiveIntensity: 1"></a-sphere>
+            <a-sphere position="0.3 0.5 0.3" radius="0.04" color="#FF0000" material="emissive: #FF0000; emissiveIntensity: 0.5"></a-sphere>
+            <a-sphere position="-0.2 0.7 -0.2" radius="0.04" color="#0000FF" material="emissive: #4444FF; emissiveIntensity: 0.5"></a-sphere>
+        </a-entity>
+
+        <!-- Master wardrobe -->
+        <a-entity position="-12.5 5.45 -3">
+            <a-box position="0 1.3 0" width="2.5" height="2.6" depth="0.9" color="#3B2F2F"></a-box>
+            <a-box position="-0.6 1.3 0.5" width="1.1" height="2.4" depth="0.05" color="#4A3828"></a-box>
+            <a-box position="0.6 1.3 0.5" width="1.1" height="2.4" depth="0.05" color="#4A3828"></a-box>
+            <a-cylinder position="-0.1 1.3 0.55" radius="0.03" height="0.2" rotation="90 0 0" color="#B8860B" material="metalness: 0.8"></a-cylinder>
+            <a-cylinder position="0.1 1.3 0.55" radius="0.03" height="0.2" rotation="90 0 0" color="#B8860B" material="metalness: 0.8"></a-cylinder>
+        </a-entity>
+
+        <!-- Master bath -->
+        <a-plane position="-11 5.44 8" rotation="-90 0 0" width="6" height="5" color="#D4CFC9" material="roughness: 0.15; metalness: 0.15"></a-plane>
+        <a-entity position="-11 5.45 9">
+            <a-box position="0 0.35 0" width="2.2" height="0.7" depth="1.2" color="#F0F0F0" material="roughness: 0.15; metalness: 0.3"></a-box>
+            <a-box position="0 0.5 0" width="1.9" height="0.3" depth="0.9" color="#B8D4E3" material="transparent: true; opacity: 0.45"></a-box>
+        </a-entity>
+
+        <!-- ===== STUDY (Right side) ===== -->
+        <a-plane position="7 5.44 0" rotation="-90 0 0" width="14" height="21" color="#A0826D" material="roughness: 0.5"></a-plane>
+        <a-plane position="7 5.45 -2" rotation="-90 0 0" width="5" height="4" color="#2C3E50" material="roughness: 0.8"></a-plane>
+
+        <!-- Executive desk -->
+        <a-entity position="7 5.45 -7">
+            <a-box position="0 0.5 0" width="3" height="1" depth="1.2" color="#3B2F2F"></a-box>
+            <a-box position="0 1.05 0" width="3.2" height="0.06" depth="1.3" color="#4A3828"></a-box>
+            <a-box position="0 1.6 -0.3" width="1.5" height="1" depth="0.06" color="#0A0A0A">
+                <a-plane position="0 0 0.04" width="1.4" height="0.9" color="#1a2040" material="emissive: #1E90FF; emissiveIntensity: 0.15"></a-plane>
+            </a-box>
+        </a-entity>
+
+        <!-- Office chair -->
+        <a-entity position="7 5.45 -5.5">
+            <a-cylinder radius="0.3" height="0.04" color="#1C1C1C"></a-cylinder>
+            <a-cylinder position="0 0.25 0" radius="0.04" height="0.5" color="#1C1C1C" material="metalness: 0.6"></a-cylinder>
+            <a-cylinder position="0 0.55 0" radius="0.25" height="0.08" color="#2C3E50"></a-cylinder>
+            <a-box position="0 0.85 0.2" width="0.5" height="0.5" depth="0.06" color="#2C3E50"></a-box>
+        </a-entity>
+
+        <!-- Study bookshelf -->
+        <a-entity position="13.2 5.45 -5">
+            <a-box position="0 1.5 0" width="0.7" height="3" depth="3" color="#3B2F2F"></a-box>
+            <a-box position="0 0.5 0" width="0.6" height="0.06" depth="2.8" color="#4A3828"></a-box>
+            <a-box position="0 1.3 0" width="0.6" height="0.06" depth="2.8" color="#4A3828"></a-box>
+            <a-box position="0 2.1 0" width="0.6" height="0.06" depth="2.8" color="#4A3828"></a-box>
+            <a-box position="0.2 0.8 1" width="0.08" height="0.4" depth="0.2" color="#C0392B"></a-box>
+            <a-box position="0.2 0.8 0.7" width="0.08" height="0.35" depth="0.2" color="#2980B9"></a-box>
+            <a-box position="0.2 1.6 0.9" width="0.08" height="0.35" depth="0.2" color="#27AE60"></a-box>
+        </a-entity>
+
+        <!-- Reading chair -->
+        <a-entity position="10 5.45 3">
+            <a-box position="0 0.35 0" width="1.2" height="0.7" depth="1" color="#2C3E50"></a-box>
+            <a-box position="0 0.7 -0.4" width="1.2" height="0.8" depth="0.15" color="#2C3E50"></a-box>
+            <a-box position="-0.55 0.5 0" width="0.15" height="0.5" depth="1" color="#2C3E50"></a-box>
+            <a-box position="0.55 0.5 0" width="0.15" height="0.5" depth="1" color="#2C3E50"></a-box>
+        </a-entity>
+
+        <!-- Second floor art -->
+        <a-entity position="3 8 -10.3">
+            <a-box width="2.5" height="1.8" depth="0.08" color="#B8860B" material="metalness: 0.5"></a-box>
+            <a-plane position="0 0 0.05" width="2.2" height="1.5" color="#1A3050"></a-plane>
+        </a-entity>
+
+        <!-- Second floor chandelier -->
+        <a-entity position="7 10 -2">
+            <a-cylinder radius="0.015" height="0.5" color="#B8860B" material="metalness: 0.9"></a-cylinder>
+            <a-ring position="0 -0.2 0" radius-inner="0.5" radius-outer="0.55" rotation="90 0 0" color="#B8860B" material="metalness: 0.9"></a-ring>
+            <a-sphere position="0.5 -0.2 0" radius="0.05" color="#FFF" material="emissive: #FFD700; emissiveIntensity: 0.9"></a-sphere>
+            <a-sphere position="-0.5 -0.2 0" radius="0.05" color="#FFF" material="emissive: #FFD700; emissiveIntensity: 0.9"></a-sphere>
+            <a-sphere position="0 -0.2 0.5" radius="0.05" color="#FFF" material="emissive: #FFD700; emissiveIntensity: 0.9"></a-sphere>
+            <a-sphere position="0 -0.2 -0.5" radius="0.05" color="#FFF" material="emissive: #FFD700; emissiveIntensity: 0.9"></a-sphere>
+        </a-entity>
+
+        <!-- ==================== SWIMMING POOL ==================== -->
+        <a-box position="0 0.1 22" width="18" height="0.15" depth="10" color="#807668" material="roughness: 0.5"></a-box>
+        <a-box position="0 -0.6 22" width="14" height="1.8" depth="6" color="#0A4A6A" material="transparent: true; opacity: 0.6; roughness: 0.05; metalness: 0.3">
+            <a-plane id="pool-water" position="0 0.85 0" rotation="-90 0 0" width="13.8" height="5.8"
+                     segments-width="32" segments-height="32"
+                     color="#1A7AAA" material="transparent: true; opacity: 0.7; roughness: 0.02; metalness: 0.5; emissive: #00BFFF; emissiveIntensity: 0.15"
+                     water-motion="amplitude: 0.08; speed: 1.5; wavelength: 2.0"></a-plane>
+            <a-plane position="0 -0.85 0" rotation="-90 0 0" width="13.6" height="5.6" color="#4A90B0" material="roughness: 0.3"></a-plane>
+        </a-box>
+        <a-box position="0 0.25 19" width="14.4" height="0.08" depth="0.2" color="#807668"></a-box>
+        <a-box position="0 0.25 25" width="14.4" height="0.08" depth="0.2" color="#807668"></a-box>
+        <a-box position="-7.1 0.25 22" width="0.2" height="0.08" depth="6" color="#807668"></a-box>
+        <a-box position="7.1 0.25 22" width="0.2" height="0.08" depth="6" color="#807668"></a-box>
+
+        <!-- Pool ladder -->
+        <a-entity position="6.5 0.1 22">
+            <a-cylinder position="0.2 -0.3 0" radius="0.04" height="1.2" color="#C0C0C0" material="metalness: 0.9"></a-cylinder>
+            <a-cylinder position="-0.2 -0.3 0" radius="0.04" height="1.2" color="#C0C0C0" material="metalness: 0.9"></a-cylinder>
+            <a-cylinder position="0 0 0" radius="0.025" height="0.4" rotation="0 0 90" color="#C0C0C0" material="metalness: 0.9"></a-cylinder>
+            <a-cylinder position="0 -0.3 0" radius="0.025" height="0.4" rotation="0 0 90" color="#C0C0C0" material="metalness: 0.9"></a-cylinder>
+            <a-cylinder position="0 -0.6 0" radius="0.025" height="0.4" rotation="0 0 90" color="#C0C0C0" material="metalness: 0.9"></a-cylinder>
+        </a-entity>
+
+        <!-- Pool underwater lights -->
+        <a-sphere position="-5 -0.3 22" radius="0.15" color="#00BFFF" material="emissive: #00BFFF; emissiveIntensity: 0.8">
+            <a-animation attribute="material.emissiveIntensity" from="0.5" to="1" dur="2000" direction="alternate" repeat="indefinite"></a-animation>
+        </a-sphere>
+        <a-sphere position="5 -0.3 22" radius="0.15" color="#00BFFF" material="emissive: #00BFFF; emissiveIntensity: 0.8">
+            <a-animation attribute="material.emissiveIntensity" from="0.5" to="1" dur="2000" direction="alternate" repeat="indefinite"></a-animation>
+        </a-sphere>
+
+        <!-- Lounge chairs -->
+        <a-entity position="-9 0.15 20">
+            <a-box width="2.2" height="0.1" depth="0.8" color="#F5F0E8"></a-box>
+            <a-box position="0 0.25 -0.3" width="2.2" height="0.5" depth="0.08" rotation="-20 0 0" color="#F5F0E8"></a-box>
+        </a-entity>
+        <a-entity position="-9 0.15 23">
+            <a-box width="2.2" height="0.1" depth="0.8" color="#F5F0E8"></a-box>
+            <a-box position="0 0.25 -0.3" width="2.2" height="0.5" depth="0.08" rotation="-20 0 0" color="#F5F0E8"></a-box>
+        </a-entity>
+
+        <!-- Pool light posts -->
+        <a-entity position="-9 0 21.5">
+            <a-cylinder radius="0.06" height="3.5" color="#2C2C2C" material="metalness: 0.6"></a-cylinder>
+            <a-sphere position="0 2 0" radius="0.25" color="#FFE4B5" material="emissive: #FFA500; emissiveIntensity: 0.7">
+                <a-animation attribute="material.emissiveIntensity" from="0.5" to="0.9" dur="3000" direction="alternate" repeat="indefinite"></a-animation>
+            </a-sphere>
+        </a-entity>
+        <a-entity position="9 0 21.5">
+            <a-cylinder radius="0.06" height="3.5" color="#2C2C2C" material="metalness: 0.6"></a-cylinder>
+            <a-sphere position="0 2 0" radius="0.25" color="#FFE4B5" material="emissive: #FFA500; emissiveIntensity: 0.7">
+                <a-animation attribute="material.emissiveIntensity" from="0.5" to="0.9" dur="3000" direction="alternate" repeat="indefinite"></a-animation>
+            </a-sphere>
+        </a-entity>
+
+        <!-- ===== LANDSCAPING ===== -->
+        <a-entity position="-20 0 -6">
+            <a-cylinder radius="0.4" height="5" color="#4A3525"></a-cylinder>
+            <a-sphere position="0 3.5 0" radius="2" color="#5A6A5A" material="roughness: 0.9"></a-sphere>
+            <a-sphere position="0 4.6 0" radius="1.1" color="#E8EEF5" material="transparent: true; opacity: 0.7"></a-sphere>
+        </a-entity>
+        <a-entity position="20 0 -6">
+            <a-cylinder radius="0.4" height="5" color="#4A3525"></a-cylinder>
+            <a-sphere position="0 3.5 0" radius="2" color="#5A6A5A" material="roughness: 0.9"></a-sphere>
+            <a-sphere position="0 4.6 0" radius="1.1" color="#E8EEF5" material="transparent: true; opacity: 0.7"></a-sphere>
+        </a-entity>
+        <a-entity position="-20 0 28">
+            <a-cylinder radius="0.35" height="5.5" color="#4A3525"></a-cylinder>
+            <a-sphere position="0 3.8 0" radius="1.8" color="#5A6A5A"></a-sphere>
+            <a-sphere position="0 5 0" radius="0.9" color="#E8EEF5" material="transparent: true; opacity: 0.7"></a-sphere>
+        </a-entity>
+        <a-entity position="20 0 28">
+            <a-cylinder radius="0.35" height="5.5" color="#4A3525"></a-cylinder>
+            <a-sphere position="0 3.8 0" radius="1.8" color="#5A6A5A"></a-sphere>
+            <a-sphere position="0 5 0" radius="0.9" color="#E8EEF5" material="transparent: true; opacity: 0.7"></a-sphere>
+        </a-entity>
+
+        <!-- Snow-covered bushes -->
+        <a-sphere position="-14.5 0.4 -7" radius="0.7" color="#4A5A4A"></a-sphere>
+        <a-sphere position="-14.5 0.75 -7" radius="0.35" color="#E8EEF5"></a-sphere>
+        <a-sphere position="14.5 0.4 -7" radius="0.7" color="#4A5A4A"></a-sphere>
+        <a-sphere position="14.5 0.75 -7" radius="0.35" color="#E8EEF5"></a-sphere>
+        <a-sphere position="-14.5 0.4 1" radius="0.7" color="#4A5A4A"></a-sphere>
+        <a-sphere position="-14.5 0.75 1" radius="0.35" color="#E8EEF5"></a-sphere>
+        <a-sphere position="14.5 0.4 1" radius="0.7" color="#4A5A4A"></a-sphere>
+        <a-sphere position="14.5 0.75 1" radius="0.35" color="#E8EEF5"></a-sphere>
+
+        <!-- Entrance lights -->
+        <a-entity position="-7 0 12.5">
+            <a-cylinder radius="0.08" height="3" color="#2C2C2C" material="metalness: 0.6"></a-cylinder>
+            <a-sphere position="0 1.7 0" radius="0.28" color="#FFD700" material="emissive: #FFA500; emissiveIntensity: 0.8">
+                <a-animation attribute="material.emissiveIntensity" from="0.6" to="1" dur="2500" direction="alternate" repeat="indefinite"></a-animation>
+            </a-sphere>
+        </a-entity>
+        <a-entity position="7 0 12.5">
+            <a-cylinder radius="0.08" height="3" color="#2C2C2C" material="metalness: 0.6"></a-cylinder>
+            <a-sphere position="0 1.7 0" radius="0.28" color="#FFD700" material="emissive: #FFA500; emissiveIntensity: 0.8">
+                <a-animation attribute="material.emissiveIntensity" from="0.6" to="1" dur="2500" direction="alternate" repeat="indefinite"></a-animation>
+            </a-sphere>
+        </a-entity>
+
+        <!-- ===== 🎄 OUTDOOR CHRISTMAS DECORATIONS ===== -->
+        <!-- Giant outdoor Christmas tree -->
+        <a-entity position="-15 0 20">
+            <a-cylinder radius="0.2" height="0.6" color="#5C3D2E" position="0 0.3 0"></a-cylinder>
+            <a-cone position="0 1.5 0" radius-bottom="2" radius-top="0.1" height="2" color="#1B5E20"></a-cone>
+            <a-cone position="0 2.5 0" radius-bottom="1.5" radius-top="0.1" height="1.5" color="#2E7D32"></a-cone>
+            <a-cone position="0 3.3 0" radius-bottom="1" radius-top="0.05" height="1" color="#388E3C"></a-cone>
+            <a-sphere position="0 3.9 0" radius="0.12" color="#FFD700" material="emissive: #FFD700; emissiveIntensity: 1.5">
+                <a-animation attribute="material.emissiveIntensity" from="0.8" to="1.8" dur="1200" direction="alternate" repeat="indefinite"></a-animation>
+            </a-sphere>
+            <a-sphere position="1.2 1.0 0.8" radius="0.06" color="#FF0000" material="emissive: #FF0000; emissiveIntensity: 0.8">
+                <a-animation attribute="material.emissiveIntensity" from="0.3" to="1" dur="600" direction="alternate" repeat="indefinite"></a-animation>
+            </a-sphere>
+            <a-sphere position="-0.8 1.3 -0.6" radius="0.06" color="#00FF00" material="emissive: #00FF00; emissiveIntensity: 0.8">
+                <a-animation attribute="material.emissiveIntensity" from="0.3" to="1" dur="700" direction="alternate" repeat="indefinite"></a-animation>
+            </a-sphere>
+            <a-sphere position="0.5 2.0 0.5" radius="0.05" color="#FFD700" material="emissive: #FFD700; emissiveIntensity: 0.8">
+                <a-animation attribute="material.emissiveIntensity" from="0.3" to="1" dur="500" direction="alternate" repeat="indefinite"></a-animation>
+            </a-sphere>
+        </a-entity>
+
+        <!-- 🎄 Candy canes along path -->
+        <a-entity position="-3 0 18">
+            <a-cylinder radius="0.04" height="1.2" color="#FFFFFF" position="0 0.6 0"></a-cylinder>
+            <a-torus position="0 1.2 0.1" radius="0.12" radius-tubular="0.04" rotation="0 90 0" color="#C0392B" material="emissive: #FF0000; emissiveIntensity: 0.3"></a-torus>
+        </a-entity>
+        <a-entity position="3 0 18">
+            <a-cylinder radius="0.04" height="1.2" color="#FFFFFF" position="0 0.6 0"></a-cylinder>
+            <a-torus position="0 1.2 0.1" radius="0.12" radius-tubular="0.04" rotation="0 90 0" color="#C0392B" material="emissive: #FF0000; emissiveIntensity: 0.3"></a-torus>
+        </a-entity>
+
+        <!-- Snowman with Santa hat -->
+        <a-entity position="10 0 15">
+            <a-sphere position="0 0.5 0" radius="0.6" color="#F0F5FA"></a-sphere>
+            <a-sphere position="0 1.2 0" radius="0.45" color="#F0F5FA"></a-sphere>
+            <a-sphere position="0 1.75 0" radius="0.3" color="#F0F5FA"></a-sphere>
+            <!-- Eyes -->
+            <a-sphere position="-0.1 1.82 0.27" radius="0.04" color="#111"></a-sphere>
+            <a-sphere position="0.1 1.82 0.27" radius="0.04" color="#111"></a-sphere>
+            <!-- Carrot nose -->
+            <a-cone position="0 1.75 0.35" radius-bottom="0.04" radius-top="0" height="0.2" rotation="-90 0 0" color="#FF6600"></a-cone>
+            <!-- Buttons -->
+            <a-sphere position="0 1.3 0.43" radius="0.04" color="#111"></a-sphere>
+            <a-sphere position="0 1.1 0.44" radius="0.04" color="#111"></a-sphere>
+            <a-sphere position="0 0.9 0.43" radius="0.04" color="#111"></a-sphere>
+            <!-- Scarf -->
+            <a-torus position="0 1.5 0" radius="0.25" radius-tubular="0.04" color="#C0392B"></a-torus>
+            <!-- Santa hat -->
+            <a-cone position="0 2.1 0" radius-bottom="0.3" radius-top="0.03" height="0.5" color="#C0392B"></a-cone>
+            <a-torus position="0 1.95 0" radius="0.3" radius-tubular="0.04" color="#FFFFFF"></a-torus>
+            <a-sphere position="0 2.35 0" radius="0.05" color="#FFFFFF"></a-sphere>
+        </a-entity>
+
+        <!-- 🎅 Santa's Sleigh (decorative, on the roof) -->
+        <a-entity position="5 11.5 0">
+            <a-box position="0 0.2 0" width="2" height="0.3" depth="1" color="#8B0000"></a-box>
+            <a-box position="-0.9 0.5 0" width="0.15" height="0.5" depth="1" color="#8B0000"></a-box>
+            <!-- Runner -->
+            <a-box position="0 0.02 0.4" width="2.5" height="0.04" depth="0.06" color="#B8860B" material="metalness: 0.8"></a-box>
+            <a-box position="0 0.02 -0.4" width="2.5" height="0.04" depth="0.06" color="#B8860B" material="metalness: 0.8"></a-box>
+            <!-- Gift sack -->
+            <a-sphere position="0.3 0.6 0" radius="0.35" color="#8B4513"></a-sphere>
+        </a-entity>
+
+        <!-- Snowflakes (more for Christmas!) -->
+        <a-sphere position="-3 10 18" radius="0.06" color="#FFF" material="emissive: #FFF; emissiveIntensity: 0.5">
+            <a-animation attribute="position" from="-3 10 18" to="-4 0 19" dur="6000" repeat="indefinite" easing="linear"></a-animation>
+        </a-sphere>
+        <a-sphere position="5 12 22" radius="0.05" color="#FFF" material="emissive: #FFF; emissiveIntensity: 0.5">
+            <a-animation attribute="position" from="5 12 22" to="4 0 23" dur="7000" repeat="indefinite" easing="linear"></a-animation>
+        </a-sphere>
+        <a-sphere position="-8 11 15" radius="0.07" color="#FFF" material="emissive: #FFF; emissiveIntensity: 0.4">
+            <a-animation attribute="position" from="-8 11 15" to="-9 0 16" dur="5500" repeat="indefinite" easing="linear"></a-animation>
+        </a-sphere>
+        <a-sphere position="10 13 20" radius="0.05" color="#FFF" material="emissive: #FFF; emissiveIntensity: 0.5">
+            <a-animation attribute="position" from="10 13 20" to="9 0 21" dur="8000" repeat="indefinite" easing="linear"></a-animation>
+        </a-sphere>
+        <a-sphere position="0 11 25" radius="0.06" color="#FFF" material="emissive: #FFF; emissiveIntensity: 0.4">
+            <a-animation attribute="position" from="0 11 25" to="1 0 26" dur="6500" repeat="indefinite" easing="linear"></a-animation>
+        </a-sphere>
+        <a-sphere position="-12 12 30" radius="0.04" color="#FFF" material="emissive: #FFF; emissiveIntensity: 0.5">
+            <a-animation attribute="position" from="-12 12 30" to="-11 0 31" dur="7500" repeat="indefinite" easing="linear"></a-animation>
+        </a-sphere>
+        <a-sphere position="7 10 16" radius="0.06" color="#FFF" material="emissive: #FFF; emissiveIntensity: 0.4">
+            <a-animation attribute="position" from="7 10 16" to="6 0 17" dur="5000" repeat="indefinite" easing="linear"></a-animation>
+        </a-sphere>
+        <a-sphere position="-6 14 32" radius="0.05" color="#FFF" material="emissive: #FFF; emissiveIntensity: 0.5">
+            <a-animation attribute="position" from="-6 14 32" to="-7 0 33" dur="9000" repeat="indefinite" easing="linear"></a-animation>
+        </a-sphere>
+        <a-sphere position="14 11 28" radius="0.05" color="#FFF" material="emissive: #FFF; emissiveIntensity: 0.4">
+            <a-animation attribute="position" from="14 11 28" to="13 0 29" dur="6800" repeat="indefinite" easing="linear"></a-animation>
+        </a-sphere>
+        <a-sphere position="-16 13 24" radius="0.06" color="#FFF" material="emissive: #FFF; emissiveIntensity: 0.5">
+            <a-animation attribute="position" from="-16 13 24" to="-17 0 25" dur="7200" repeat="indefinite" easing="linear"></a-animation>
+        </a-sphere>
+        <!-- Extra snowflakes -->
+        <a-sphere position="2 15 10" radius="0.05" color="#FFF" material="emissive: #FFF; emissiveIntensity: 0.5">
+            <a-animation attribute="position" from="2 15 10" to="1 0 11" dur="8500" repeat="indefinite" easing="linear"></a-animation>
+        </a-sphere>
+        <a-sphere position="-10 14 5" radius="0.06" color="#FFF" material="emissive: #FFF; emissiveIntensity: 0.4">
+            <a-animation attribute="position" from="-10 14 5" to="-11 0 6" dur="9500" repeat="indefinite" easing="linear"></a-animation>
+        </a-sphere>
+        <a-sphere position="18 12 15" radius="0.04" color="#FFF" material="emissive: #FFF; emissiveIntensity: 0.6">
+            <a-animation attribute="position" from="18 12 15" to="17 0 16" dur="7800" repeat="indefinite" easing="linear"></a-animation>
+        </a-sphere>
+
+    </a-scene>
+
+    <script>
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loading-screen').classList.add('hidden');
+            }, 2500);
+        });
+
+        // Stair-climb component: adjusts rig Y position when player walks on the ramp
+        // Ramp at x=10.5..13.5, z=-10..9, rising from y=0.35 (z=9) to y=5.35 (z=-10)
+        AFRAME.registerComponent('stair-climb', {
+            schema: {},
+            tick: function() {
+                var pos = this.el.getAttribute('position');
+                var x = pos.x;
+                var z = pos.z;
+                var targetY = 1.6; // default ground level + eye height
+
+                // Check if on staircase ramp area (x: 10.5 to 13.5, z: -10 to 9)
+                if (x >= 10.2 && x <= 13.8 && z >= -10 && z <= 9) {
+                    // Linear interpolation: at z=9 => y=0.35, at z=-10 => y=5.35
+                    var t = (9 - z) / 19; // 0 at z=9, 1 at z=-10
+                    t = Math.max(0, Math.min(1, t));
+                    var rampY = 0.35 + t * 5.0;
+                    targetY = rampY + 1.6;
+                }
+                // Check if on second floor (y should stay at second floor level)
+                else if (pos.y > 5.5 && x >= -14 && x <= 14 && z >= -10.5 && z <= 10.5) {
+                    targetY = 5.35 + 1.6; // second floor + eye height
+                }
+                // On second floor balcony
+                else if (pos.y > 5.5 && x >= -6 && x <= 6 && z > 10.5 && z <= 14.5) {
+                    targetY = 5.45 + 1.6;
+                }
+                // Ground floor
+                else {
+                    targetY = 1.6;
+                }
+
+                // Smooth transition
+                var currentY = pos.y;
+                var newY = currentY + (targetY - currentY) * 0.15;
+                this.el.setAttribute('position', {x: pos.x, y: newY, z: pos.z});
+            }
+        });
+
+        // Enhanced water motion component
+        AFRAME.registerComponent('water-motion', {
+            schema: {
+                amplitude: { type: 'number', default: 0.05 },
+                speed: { type: 'number', default: 1.0 },
+                wavelength: { type: 'number', default: 2.0 }
+            },
+            init: function () {
+                this.mesh = null;
+                this.geometry = null;
+                this.original = null;
+                this.posAttrib = null;
+
+                const setupIfReady = () => {
+                    const mesh = this.el.getObject3D('mesh');
+                    if (!mesh || !mesh.geometry) return false;
+                    this.mesh = mesh;
+                    let geom = mesh.geometry;
+                    if (geom.index) geom = geom.toNonIndexed();
+                    mesh.geometry = geom;
+                    this.geometry = geom;
+                    this.posAttrib = geom.attributes.position;
+                    this.original = new Float32Array(this.posAttrib.array.length);
+                    this.original.set(this.posAttrib.array);
+                    if (this.mesh.material) {
+                        this.mesh.material.side = THREE.DoubleSide;
+                    }
+                    return true;
+                };
+
+                if (!setupIfReady()) {
+                    this.el.addEventListener('object3dset', () => { setupIfReady(); });
+                }
+            },
+            tick: function (time) {
+                if (!this.geometry || !this.posAttrib || !this.original) return;
+                const positions = this.posAttrib.array;
+                const t = time / 1000;
+                const amp = this.data.amplitude;
+                const speed = this.data.speed;
+                const wl = this.data.wavelength;
+
+                for (let i = 0; i < positions.length; i += 3) {
+                    const x = this.original[i];
+                    const y = this.original[i + 1];
+                    const z0 = this.original[i + 2];
+                    const wave1 = Math.sin((x / wl) + t * speed) * amp;
+                    const wave2 = Math.cos((y / (wl * 0.7)) + t * speed * 0.8) * (amp * 0.6);
+                    const wave3 = Math.sin(((x + y) / (wl * 1.3)) + t * speed * 0.5) * (amp * 0.4);
+                    const wave4 = Math.cos((x / (wl * 0.5)) - t * speed * 1.2) * (amp * 0.3);
+                    positions[i + 2] = z0 + wave1 + wave2 + wave3 + wave4;
+                }
+
+                this.posAttrib.needsUpdate = true;
+                this.geometry.computeVertexNormals();
+            }
+        });
+
+        // ===== CAMERA NAVIGATION HOTKEYS =====
+        document.addEventListener('keydown', function(event) {
+            const rig = document.getElementById('rig');
+            if (!rig) return;
+
+            let targetPos = null;
+            let actionName = '';
+
+            switch(event.key.toUpperCase()) {
+                case 'G':
+                    // G = Go to Grand Foyer (ground floor center)
+                    targetPos = { x: 0, y: 1.6, z: 4 };
+                    actionName = '🏛️ Grand Foyer';
+                    break;
+                case 'R':
+                    // R = Go to Rooftop (Top of building)
+                    targetPos = { x: 0, y: 11.5, z: 0 };
+                    actionName = '🏔️ Rooftop';
+                    break;
+                case 'T':
+                    // T = Top view (high roof view)
+                    targetPos = { x: 5, y: 12.5, z: -5 };
+                    actionName = '⛰️ Top Exterior View';
+                    break;
+                case 'B':
+                    // B = Balcony (second floor)
+                    targetPos = { x: 0, y: 6.8, z: 13 };
+                    actionName = '🎄 Balcony';
+                    break;
+                case 'K':
+                    // K = Kitchen area
+                    targetPos = { x: -8, y: 2.5, z: -6 };
+                    actionName = '🍽️ Kitchen';
+                    break;
+                case 'L':
+                    // L = Living room
+                    targetPos = { x: -9.5, y: 2.5, z: -8 };
+                    actionName = '🛋️ Living Room';
+                    break;
+                case 'P':
+                    // P = Porch / Front entrance
+                    targetPos = { x: 0, y: 1.6, z: 13 };
+                    actionName = '🚪 Front Porch';
+                    break;
+                case '0':
+                    // 0 = Return to start
+                    targetPos = { x: 0, y: 1.6, z: 32 };
+                    actionName = '🎄 Starting Position';
+                    break;
+                default:
+                    return;
+            }
+
+            if (targetPos) {
+                // Smooth camera movement over 1 second
+                const startPos = rig.getAttribute('position');
+                const duration = 1000; // 1 second
+                const startTime = Date.now();
+
+                const moveCamera = () => {
+                    const elapsed = Date.now() - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+
+                    // Easing function (ease-out)
+                    const easeProgress = 1 - Math.pow(1 - progress, 3);
+
+                    const newPos = {
+                        x: startPos.x + (targetPos.x - startPos.x) * easeProgress,
+                        y: startPos.y + (targetPos.y - startPos.y) * easeProgress,
+                        z: startPos.z + (targetPos.z - startPos.z) * easeProgress
+                    };
+
+                    rig.setAttribute('position', newPos);
+
+                    if (progress < 1) {
+                        requestAnimationFrame(moveCamera);
+                    }
+                };
+
+                moveCamera();
+
+                // Show notification
+                console.log(`Camera moved to: ${actionName}`);
+                showNotification(`📍 ${actionName}`);
+            }
+        });
+
+        // Optional: Show on-screen notification
+        function showNotification(message) {
+            // Create a temporary notification div
+            const notif = document.createElement('div');
+            notif.style.cssText = `
+                position: fixed;
+                top: 80px;
+                left: 20px;
+                background: rgba(0,0,10,0.9);
+                color: #B8860B;
+                padding: 12px 16px;
+                border-radius: 8px;
+                font-size: 14px;
+                border: 1px solid rgba(184,134,11,0.5);
+                z-index: 99;
+                animation: fadeOut 2s forwards;
+            `;
+            notif.textContent = message;
+            document.body.appendChild(notif);
+
+            // Add fade out animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes fadeOut {
+                    0% { opacity: 1; }
+                    70% { opacity: 1; }
+                    100% { opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+
+            // Remove after animation
+            setTimeout(() => notif.remove(), 2000);
+        }
+    </script>
+</body>
+</html>
